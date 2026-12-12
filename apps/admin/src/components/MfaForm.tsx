@@ -12,7 +12,10 @@ export default function MfaForm({ next, factorId }: { next: string; factorId: st
 
   async function start() {
     setErr(null); setBusy(true);
-    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `CONGO CONNECT ${new Date().toISOString().slice(0, 10)}` });
+    // Un enrôlement abandonné (code jamais validé) laisse un facteur « non vérifié » : on le supprime avant de recommencer.
+    const { data: list } = await sb.auth.mfa.listFactors();
+    for (const f of list?.all ?? []) if (f.status !== "verified") await sb.auth.mfa.unenroll({ factorId: f.id });
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `CONGO CONNECT ${Date.now().toString(36)}` });
     setBusy(false);
     if (error || !data) return setErr("Impossible de démarrer l'enrôlement. Réessayez dans un instant.");
     setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
