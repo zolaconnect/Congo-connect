@@ -2,7 +2,6 @@ import { BadgeCheck, Lock } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { getMyProvider } from "@/lib/provider";
 import { createClient } from "@/lib/supabase/server";
-import PhoneOtp from "@/components/PhoneOtp";
 import TrustBadge from "@/components/TrustBadge";
 import ActionForm, { SubmitButton } from "@/components/ActionForm";
 import VerificationUploader from "@/components/VerificationUploader";
@@ -21,9 +20,8 @@ export default async function Page() {
   return (
     <div className="space-y-6">
       <section className="card p-6"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">Mon niveau de confiance</h2><TrustBadge level={p.trust_level} /></div>
-        <p className="mt-2 text-sm text-muted">Le niveau « Identité vérifiée » est attribué après contrôle <strong>manuel</strong> de votre téléphone et de votre pièce d&apos;identité. Il ne peut jamais être acheté.</p></section>
-      <section className="card p-6"><h2 className="mb-3 text-lg font-bold">1. Vérifier mon téléphone</h2><PhoneOtp phone={s.profile.phone} verified={!!s.profile.phone_verified_at} /></section>
-      <section className="card p-6"><h2 className="mb-1 flex items-center gap-2 text-lg font-bold">2. Pièces d&apos;identité<Lock className="h-4 w-4 text-muted" /></h2>
+        <p className="mt-2 text-sm text-muted">Le niveau « Identité vérifiée » est attribué après contrôle <strong>manuel</strong> de votre pièce d&apos;identité. Il ne peut jamais être acheté.</p></section>
+      <section className="card p-6"><h2 className="mb-1 flex items-center gap-2 text-lg font-bold">1. Pièces d&apos;identité<Lock className="h-4 w-4 text-muted" /></h2>
         <p className="mb-4 text-sm text-muted">Vos documents sont stockés dans un espace <strong>privé</strong>, vus uniquement par les modérateurs habilités (chaque consultation est journalisée), jamais affichés publiquement.</p>
         {p.trust_level !== "registered" && !open ? <p className="flex items-center gap-2 text-ok"><BadgeCheck className="h-5 w-5" />Votre identité est vérifiée.</p>
           : !open ? <ActionForm action={startVerification} className="space-y-3"><label className="label" htmlFor="note">Message pour l&apos;équipe (facultatif)</label><textarea id="note" name="note" maxLength={1000} rows={3} className="input" /><SubmitButton>Démarrer une demande de vérification</SubmitButton></ActionForm>

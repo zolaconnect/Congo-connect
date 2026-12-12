@@ -19,7 +19,7 @@ const BENEFITS = [
 const STEPS = [
   { i: UserPlus, t: "Créez votre profil", d: "Gratuit, en quelques minutes : métier, zone, tarifs indicatifs, présentation." },
   { i: ClipboardList, t: "Complétez-le", d: "Services, photos de vos réalisations, numéro WhatsApp, disponibilité." },
-  { i: ShieldCheck, t: "Faites-le vérifier", d: "Code SMS puis contrôle manuel d'une pièce d'identité. Vos documents restent privés." },
+  { i: ShieldCheck, t: "Faites-le vérifier", d: "Contrôle manuel d'une pièce d'identité par notre équipe. Vos documents restent privés." },
   { i: MessageCircle, t: "Recevez des demandes", d: "Les clients vous contactent ; vous répondez, vous convenez du prix, vous êtes payé directement." },
 ];
 

@@ -70,24 +70,4 @@ export async function appeal(_: ActionState, fd: FormData): Promise<ActionState>
   return success("Contestation envoyée. Elle sera examinée par un modérateur.");
 }
 
-export async function sendPhoneOtp(_: ActionState, fd: FormData): Promise<ActionState> {
-  const s = await requireUser();
-  const phone = normalizePhone(String(fd.get("phone") ?? "")); if (!phone) return fail("Numéro invalide (ex. 06 123 4567 ou +242…).");
-  if (!(await rateLimit(`otp:${s.userId}`, 4, 3600))) return fail(TOO_MANY);
-  const sb = await createClient();
-  const { error } = await sb.auth.updateUser({ phone });
-  if (error) return fail(/sms|provider|twilio/i.test(error.message) ? "L'envoi de SMS n'est pas encore configuré sur ce site (fournisseur SMS requis)." : humanError(error));
-  return success("Code envoyé par SMS. Saisissez-le ci-dessous.");
-}
-export async function verifyPhoneOtp(_: ActionState, fd: FormData): Promise<ActionState> {
-  const s = await requireUser();
-  const phone = normalizePhone(String(fd.get("phone") ?? "")); const token = String(fd.get("token") ?? "").trim();
-  if (!phone || !/^\d{4,8}$/.test(token)) return fail("Numéro ou code invalide.");
-  if (!(await rateLimit(`otpv:${s.userId}`, 8, 3600))) return fail(TOO_MANY);
-  const sb = await createClient();
-  const { error } = await sb.auth.verifyOtp({ phone, token, type: "phone_change" });
-  if (error) return fail("Code incorrect ou expiré.");
-  revalidatePath("/", "layout");
-  return success("Téléphone vérifié ✔");
-}
 

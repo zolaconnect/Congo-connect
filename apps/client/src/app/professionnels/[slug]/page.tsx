@@ -76,7 +76,7 @@ export default async function Page({ params }: Props) {
                 <div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-brand" /><dt className="sr-only">Zone</dt><dd>{[p.quartier, p.zone_name].filter(Boolean).join(", ") || p.city} <span className="text-muted">· position exacte non publiée</span></dd></div>
                 <div className="flex items-center gap-2"><Clock className="h-4 w-4 text-brand" /><dt className="sr-only">Disponibilité</dt><dd className={`font-semibold ${av.tone}`}>{av.label}</dd></div>
                 <div className="flex items-center gap-2"><Wrench className="h-4 w-4 text-brand" /><dt className="sr-only">Tarif</dt><dd className="font-semibold text-brand">{priceRange(p.price_from, p.price_to, p.price_unit)} <span className="font-normal text-muted">(indicatif)</span></dd></div>
-                <div className="flex items-center gap-2"><Smartphone className="h-4 w-4 text-brand" /><dt className="sr-only">Téléphone</dt><dd>{p.phone_verified ? "Téléphone vérifié par code OTP" : "Téléphone non vérifié"}</dd></div>
+                <div className="flex items-center gap-2"><Smartphone className="h-4 w-4 text-brand" /><dt className="sr-only">Téléphone</dt><dd>Contact WhatsApp (numéro non vérifié)</dd></div>
               </dl>
             </div>
           </header>

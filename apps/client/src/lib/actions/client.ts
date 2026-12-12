@@ -17,7 +17,7 @@ export async function updateProfile(_: ActionState, fd: FormData): Promise<Actio
   if (error) return fail(humanError(error));
   if (s.profile.role === "customer") await sb.from("customers").upsert({ id: s.userId, quartier: p.data.quartier ?? null });
   revalidatePath("/", "layout");
-  return success("Profil mis à jour." + (p.data.phone && p.data.phone !== s.profile.phone ? " Votre nouveau numéro doit être revérifié par code SMS." : ""));
+  return success("Profil mis à jour." + (p.data.phone && p.data.phone !== s.profile.phone ? "" : ""));
 }
 
 export async function createRequest(_: ActionState, fd: FormData): Promise<ActionState> {

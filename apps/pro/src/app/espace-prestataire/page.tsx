@@ -25,7 +25,7 @@ export default async function Page() {
     { ok: p.bio.length >= 30, t: "Présentation (30 caractères min.)", h: "/espace-prestataire/profil" }, { ok: !!p.category_id, t: "Catégorie professionnelle", h: "/espace-prestataire/profil" },
     { ok: !!p.zone_id, t: "Zone d'intervention", h: "/espace-prestataire/profil" }, { ok: !!p.whatsapp, t: "Numéro WhatsApp", h: "/espace-prestataire/profil" },
     { ok: (svc.count ?? 0) > 0, t: "Au moins un service", h: "/espace-prestataire/services" }, { ok: (gal.count ?? 0) > 0, t: "Photos de réalisations", h: "/espace-prestataire/galerie" },
-    { ok: !!s.profile.phone_verified_at, t: "Téléphone vérifié (OTP)", h: "/espace-prestataire/verification" }, { ok: p.trust_level !== "registered", t: "Identité vérifiée", h: "/espace-prestataire/verification" },
+    { ok: p.trust_level !== "registered", t: "Identité vérifiée", h: "/espace-prestataire/verification" },
   ];
   const stats = [{ l: "Consultations (30 j)", v: views.count ?? 0, i: Eye }, { l: "Contacts (30 j)", v: contacts.count ?? 0, i: MessageCircle }, { l: "Demandes ouvertes", v: reqs.count ?? 0, i: Send }, { l: "Propositions acceptées", v: accepted, i: Star }];
   return (

@@ -117,7 +117,7 @@ export async function countUnread(userId: string): Promise<number> {
 const FAQ_FALLBACK = [
   { id: 1, question: "Qu'est-ce que CONGO CONNECT ?", answer: "Une plateforme de mise en relation entre des personnes qui cherchent un service et des professionnels de proximité, à Brazzaville, avant une extension progressive." },
   { id: 2, question: "Est-ce gratuit pour les clients ?", answer: "Oui. Créer un compte, chercher un professionnel, publier une demande et le contacter est gratuit pour les clients." },
-  { id: 3, question: "Comment sont vérifiés les professionnels ?", answer: "Trois niveaux existent : profil inscrit, identité vérifiée (téléphone OTP + pièce d'identité examinée manuellement) et professionnel recommandé. Le badge indique uniquement les contrôles réellement effectués : ce n'est pas une garantie absolue." },
+  { id: 3, question: "Comment sont vérifiés les professionnels ?", answer: "Trois niveaux existent : profil inscrit, identité vérifiée (pièce d'identité examinée manuellement) et professionnel recommandé. Le badge indique uniquement les contrôles réellement effectués : ce n'est pas une garantie absolue." },
   { id: 4, question: "Un abonnement donne-t-il le badge « vérifié » ?", answer: "Non, jamais. La vérification est indépendante de tout paiement." },
   { id: 5, question: "Comment se passent les paiements ?", answer: "Au lancement, client et prestataire conviennent directement du paiement. CONGO CONNECT ne conserve aucun fonds. Restez prudent : ne payez jamais l'intégralité à l'avance à un inconnu." },
 ];

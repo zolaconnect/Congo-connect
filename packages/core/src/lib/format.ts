@@ -26,7 +26,7 @@ export const AVAILABILITY: Record<string, { label: string; tone: string }> = {
 };
 export const TRUST: Record<string, { label: string; short: string; desc: string }> = {
   registered: { label: "Profil inscrit", short: "Inscrit", desc: "Compte créé — identité non vérifiée." },
-  verified: { label: "Identité vérifiée", short: "Vérifié", desc: "Téléphone contrôlé par code OTP et pièce d'identité examinée manuellement par un administrateur." },
+  verified: { label: "Identité vérifiée", short: "Vérifié", desc: "Pièce d'identité examinée manuellement par un administrateur." },
   recommended: { label: "Professionnel recommandé", short: "Recommandé", desc: "Identité vérifiée, prestations documentées sur la plateforme et historique d'avis positif." },
 };
 export const REQUEST_STATUS: Record<string, string> = { open: "Ouverte", in_progress: "En cours", completed: "Terminée", cancelled: "Annulée" };

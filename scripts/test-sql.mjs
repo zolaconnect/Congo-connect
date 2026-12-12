@@ -141,9 +141,6 @@ ok("le prestataire ne voit pas les documents des autres", (await as(P2, `select 
 ok("le modérateur voit les documents", (await as(MOD, `select id from verification_documents`)).rows.length === 1);
 ok("le gestionnaire (manager) ne voit PAS les documents", (await as(MGR, `select id from verification_documents`)).rows.length === 0);
 await fails("un prestataire ne peut pas s'auto-approuver", P1, `select admin_review_verification('${vr}','approve','ok')`, /Non autorisé/);
-await fails("approbation refusée sans téléphone vérifié (OTP)", MOD, `select admin_review_verification('${vr}','approve','ok')`, /téléphone/i);
-await su(`update auth.users set phone='242060000001', phone_confirmed_at=now() where id=$1`, [P1]);
-ok("OTP confirmé → téléphone vérifié synchronisé au profil", (await su(`select phone_verified_at is not null v from profiles where id=$1`, [P1])).rows[0].v === true);
 await as(MOD, `select admin_review_verification('${vr}','approve','Pièce lisible, identité conforme')`);
 ok("niveau B (vérifié) attribué après contrôle manuel", (await su(`select trust_level from providers where id='${PR1}'`)).rows[0].trust_level === "verified");
 ok("historique de vérification (submitted + approve)", (await su(`select count(*)::int c from verification_history where verification_request_id='${vr}'`)).rows[0].c === 2);
