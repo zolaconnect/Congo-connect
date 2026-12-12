@@ -1,0 +1,50 @@
+{
+  "name": "congo-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CONGO CONNECT — 3 applications (Clients, Professionnels, Administration) sur une base Supabase commune",
+  "scripts": {
+    "build": "npm run build -w @congo-connect/client && npm run build -w @congo-connect/pro && npm run build -w @congo-connect/admin",
+    "typecheck": "npm run typecheck -w @congo-connect/client && npm run typecheck -w @congo-connect/pro && npm run typecheck -w @congo-connect/admin",
+    "db:test": "node scripts/test-sql.mjs",
+    "seed:demo": "node --experimental-strip-types scripts/seed-demo.ts",
+    "purge:demo": "node --experimental-strip-types scripts/purge-demo.ts",
+    "create:admin": "node --experimental-strip-types scripts/create-admin.ts",
+    "images:blur": "python3 scripts/make-blur.py",
+    "dev:client": "npm run dev -w @congo-connect/client",
+    "dev:pro": "npm run dev -w @congo-connect/pro",
+    "dev:admin": "npm run dev -w @congo-connect/admin",
+    "build:client": "npm run build -w @congo-connect/client",
+    "build:pro": "npm run build -w @congo-connect/pro",
+    "build:admin": "npm run build -w @congo-connect/admin"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "lucide-react": "^1.87.0",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

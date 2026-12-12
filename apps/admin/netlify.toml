@@ -1,0 +1,8 @@
+# Site Netlify « admin » — Base directory à saisir dans Netlify : apps/admin
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_PUBLIC_APP = "admin"
