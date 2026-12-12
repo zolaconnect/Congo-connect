@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import SignupForm from "@/components/SignupForm";
+import GoogleButton from "@/components/GoogleButton";
 import SetupNotice from "@/components/SetupNotice";
 import { appUrl } from "@/lib/apps";
 
@@ -14,6 +15,7 @@ export default function Page() {
         <div className="card mt-4 p-7">
           <h1 className="text-2xl font-extrabold">Créer mon compte client</h1>
           <p className="mt-1 text-sm text-muted">Gratuit. Pour trouver un professionnel, publier une demande et laisser des avis.</p>
+          <div className="mt-6"><GoogleButton label="S'inscrire avec Google" /><p className="-mt-3 mb-4 text-xs text-muted">En continuant, vous acceptez les conditions d'utilisation.</p></div>
           <SignupForm role="customer" />
           <p className="mt-5 text-center text-sm text-muted">Déjà inscrit ? <Link href="/connexion" className="font-semibold text-brand">Se connecter</Link></p>
         </div>

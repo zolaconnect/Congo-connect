@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ActionForm, { SubmitButton } from "@/components/ActionForm";
 import LoginForm from "@/components/LoginForm";
+import GoogleButton from "@/components/GoogleButton";
 import SetupNotice from "@/components/SetupNotice";
 import { appUrl, CURRENT_APP } from "@/lib/apps";
 import { forgotPassword, logout, resetPassword } from "@/lib/actions/auth";
@@ -29,6 +30,7 @@ export async function LoginPage({ searchParams }: { searchParams: Promise<{ next
           {sp.info && INFO[sp.info] && <p className="mt-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">{INFO[sp.info]}</p>}
           {sp.reset && <p className="mt-4 rounded-lg border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok">Mot de passe modifié. Connectez-vous.</p>}
           {sp.error && <p className="mt-4 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">Lien invalide ou expiré. Réessayez.</p>}
+          {CURRENT_APP === "client" && <div className="mt-6"><GoogleButton next={sp.next ?? "/"} /></div>}
           <LoginForm next={sp.next} />
           {CURRENT_APP !== "admin" && <p className="mt-5 text-center text-sm text-muted">Pas encore de compte ? <Link href="/inscription" className="font-semibold text-brand">{CURRENT_APP === "pro" ? "Créer mon profil professionnel" : "Créer un compte"}</Link></p>}
         </div>
