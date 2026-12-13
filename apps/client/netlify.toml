@@ -1,6 +1,8 @@
 # Site Netlify « client » — Base directory à saisir dans Netlify : apps/client
 [build]
   command = "npm run build"
+  # Évite de consommer des crédits Netlify quand rien de ce site n'a changé (code exit 0 = build ignoré ; en cas d'erreur git, le build a lieu).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/client packages package.json package-lock.json"
 
 [build.environment]
   NODE_VERSION = "22"

@@ -8,7 +8,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const subs = await subscriptionsEnabled();
-  const staticPaths = ["", "/categories", "/recherche", "/comment-ca-marche", ...(subs ? ["/tarifs"] : []), "/securite", "/faq", "/contact", "/mentions-legales", "/conditions", "/confidentialite", "/inscription"];
+  const staticPaths = ["", "/categories", "/recherche", "/comment-ca-marche", ...(subs ? ["/tarifs"] : []), "/securite", "/faq", "/contact", "/mentions-legales", "/conditions", "/confidentialite", "/inscription", "/connexion"];
   const { flat } = await getCategoryTree();
   let pros: { slug: string; created_at: string }[] = [];
   if (isConfigured()) { try { const { data } = await createPublicClient().from("provider_public").select("slug,created_at").limit(5000); pros = data ?? []; } catch {} }
