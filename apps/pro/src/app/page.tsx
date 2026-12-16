@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Check, ClipboardList, MapPin, MessageCircle, ShieldCheck, Star, UserPlus } from "lucide-react";
 import SetupNotice from "@/components/SetupNotice";
 import TradeImage from "@/components/TradeImage";
-import { getPlans, getSiteConfig } from "@/lib/data";
+import { getFaqs, getPlans, getSiteConfig } from "@/lib/data";
 import { feature } from "@/lib/features";
 import { fcfa } from "@/lib/format";
 import { TRADE_IMAGES } from "@/lib/images";
@@ -13,19 +13,24 @@ export const revalidate = 60;
 
 const BENEFITS = [
   { i: MapPin, t: "Soyez trouvé près de chez vous", d: "Les clients cherchent par métier, quartier et disponibilité. Votre profil apparaît quand on a besoin de vous." },
-  { i: BadgeCheck, t: "Prouvez votre sérieux", d: "Faites vérifier votre identité par notre équipe : le badge « vérifié » rassure les clients. Il ne s'achète jamais." },
+  { i: BadgeCheck, t: "Prouvez votre sérieux", d: "Faites vérifier votre profil sur trois niveaux : le badge rassure les clients et il ne s'achète jamais." },
   { i: MessageCircle, t: "Des demandes qualifiées", d: "Recevez des demandes décrites avec photos et budget, répondez par une proposition ou directement sur WhatsApp." },
   { i: Star, t: "Une réputation qui compte", d: "Seuls les clients dont la prestation a été terminée peuvent vous noter. Vos bons avis ne peuvent pas être fabriqués par vos concurrents." },
+];
+const LEVELS = [
+  { t: "Identité", d: "Carte nationale d'identité, passeport, permis de conduire ou NUI." },
+  { t: "Activité", d: "Registre de commerce ou tout autre document légal justifiant votre activité." },
+  { t: "Selfie", d: "Un selfie pour confirmer que vous êtes bien le titulaire des documents." },
 ];
 const STEPS = [
   { i: UserPlus, t: "Créez votre profil", d: "Gratuit, en quelques minutes : métier, zone, tarifs indicatifs, présentation." },
   { i: ClipboardList, t: "Complétez-le", d: "Services, photos de vos réalisations, numéro WhatsApp, disponibilité." },
-  { i: ShieldCheck, t: "Faites-le vérifier", d: "Contrôle manuel d'une pièce d'identité par notre équipe. Vos documents restent privés." },
+  { i: ShieldCheck, t: "Faites-le vérifier", d: "Trois niveaux de contrôle manuel : identité, document légal, selfie. Vos documents restent privés." },
   { i: MessageCircle, t: "Recevez des demandes", d: "Les clients vous contactent ; vous répondez, vous convenez du prix, vous êtes payé directement." },
 ];
 
 export default async function Page() {
-  const [plans, session, cfg] = await Promise.all([getPlans(), getSession(), getSiteConfig()]);
+  const [plans, session, cfg, faqs] = await Promise.all([getPlans(), getSession(), getSiteConfig(), getFaqs("pro")]);
   const subs = feature(cfg, "subscriptions_enabled"); const canSignup = feature(cfg, "feature_provider_signup");
   const space = session ? homePathFor(session.profile.role) : null;
   return (
@@ -68,6 +73,14 @@ export default async function Page() {
         </div>
       </section>
 
+      <section id="verification" className="container-x py-16" aria-labelledby="ve">
+        <h2 id="ve" className="h-section">Trois niveaux de vérification</h2>
+        <p className="mt-2 max-w-2xl text-muted">Chaque niveau est examiné manuellement par notre équipe. Plus votre niveau est élevé, plus les clients vous font confiance.</p>
+        <ol className="mt-8 grid gap-5 md:grid-cols-3">
+          {LEVELS.map((l, i) => <li key={l.t} className="rounded-xl border border-line p-6"><p className="text-sm font-semibold text-muted">Niveau {i + 1}</p><h3 className="mt-1 text-lg font-bold">{l.t}</h3><p className="mt-2 text-sm text-muted">{l.d}</p></li>)}
+        </ol>
+      </section>
+
       {subs && (
       <section id="offres" className="container-x py-16" aria-labelledby="of">
         <h2 id="of" className="h-section">Offres</h2>
@@ -83,6 +96,14 @@ export default async function Page() {
           ))}
         </div>
       </section>
+      )}
+      {faqs.length > 0 && (
+        <section id="faq" className="container-x py-16" aria-labelledby="fq">
+          <h2 id="fq" className="h-section">Questions fréquentes</h2>
+          <div className="mt-6 divide-y divide-line border-y border-line">
+            {faqs.map((f) => <details key={f.id} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">{f.question}<span className="text-2xl font-light transition group-open:rotate-45" aria-hidden>+</span></summary><p className="mt-3 text-muted">{f.answer}</p></details>)}
+          </div>
+        </section>
       )}
     </>
   );

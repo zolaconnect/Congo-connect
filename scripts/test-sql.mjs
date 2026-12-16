@@ -136,7 +136,7 @@ ok("UPDATE avis par le client = 0 ligne", (await as(C1, `update reviews set rati
 console.log("\n── Vérification d'identité & niveaux de confiance ──");
 const vr = (await as(P1, `insert into verification_requests(user_id,provider_id,user_note) values ('${P1}','${PR1}','Voici mes pièces') returning id`)).rows[0].id;
 await as(P1, `insert into verification_documents(verification_request_id,user_id,doc_type,storage_path,mime_type,size_bytes) values ('${vr}','${P1}','id_card','${P1}/${vr}/cni.jpg','image/jpeg',120000)`);
-await fails("chemin de document hors de son dossier refusé", P1, `insert into verification_documents(verification_request_id,user_id,doc_type,storage_path,mime_type,size_bytes) values ('${vr}','${P1}','selfie','${C1}/x.jpg','image/jpeg',1000)`, /row-level security/);
+await fails("chemin de document hors de son dossier refusé", P1, `insert into verification_documents(verification_request_id,user_id,doc_type,storage_path,mime_type,size_bytes) values ('${vr}','${P1}','id_card','${C1}/x.jpg','image/jpeg',1000)`, /row-level security/);
 ok("le prestataire ne voit pas les documents des autres", (await as(P2, `select id from verification_documents`)).rows.length === 0);
 ok("le modérateur voit les documents", (await as(MOD, `select id from verification_documents`)).rows.length === 1);
 ok("le gestionnaire (manager) ne voit PAS les documents", (await as(MGR, `select id from verification_documents`)).rows.length === 0);
@@ -144,8 +144,27 @@ await fails("un prestataire ne peut pas s'auto-approuver", P1, `select admin_rev
 await as(MOD, `select admin_review_verification('${vr}','approve','Pièce lisible, identité conforme')`);
 ok("niveau B (vérifié) attribué après contrôle manuel", (await su(`select trust_level from providers where id='${PR1}'`)).rows[0].trust_level === "verified");
 ok("historique de vérification (submitted + approve)", (await su(`select count(*)::int c from verification_history where verification_request_id='${vr}'`)).rows[0].c === 2);
-await fails("« recommandé » refusé tant que les critères ne sont pas remplis", MOD, `select admin_set_trust_level('${PR1}','recommended','test')`, /Critères/);
+await fails("« recommandé » refusé tant que les critères ne sont pas remplis", MOD, `select admin_set_trust_level('${PR1}','recommended','test')`, /Critères|niveau 3/);
 await fails("PR2 (non vérifié) ne peut pas être promu vérifié directement", MOD, `select admin_set_trust_level('${PR2}','verified','test')`, /Téléphone non vérifié|vérification/);
+
+console.log("\n── Vérification en 3 niveaux ──");
+ok("niveau 1 validé après approbation", (await su(`select verification_level l from providers where id='${PR1}'`)).rows[0].l === 1);
+await fails("un prestataire ne peut pas modifier son niveau", P1, `update providers set verification_level=3 where id='${PR1}'`, /protégé/);
+const vr2 = (await as(P1, `insert into verification_requests(user_id,provider_id,level) values ('${P1}','${PR1}',3) returning id`)).rows[0];
+ok("le niveau demandé est forcé au niveau suivant (2), même si 3 est demandé", (await su(`select level l from verification_requests where id='${vr2.id}'`)).rows[0].l === 2);
+await fails("niveau 2 : un selfie est refusé", P1, `insert into verification_documents(verification_request_id,user_id,doc_type,storage_path,mime_type,size_bytes) values ('${vr2.id}','${P1}','selfie','${P1}/${vr2.id}/s.jpg','image/jpeg',1000)`, /niveau 2/);
+await fails("niveau 2 : approbation sans document légal refusée", MOD, `select admin_review_verification('${vr2.id}','approve','ok')`, /niveau 2/);
+await as(P1, `insert into verification_documents(verification_request_id,user_id,doc_type,storage_path,mime_type,size_bytes) values ('${vr2.id}','${P1}','business_register','${P1}/${vr2.id}/rc.pdf','application/pdf',1000)`);
+await as(MOD, `select admin_review_verification('${vr2.id}','approve','Registre conforme')`);
+ok("niveau 2 validé", (await su(`select verification_level l from providers where id='${PR1}'`)).rows[0].l === 2);
+const vr3 = (await as(P1, `insert into verification_requests(user_id,provider_id) values ('${P1}','${PR1}') returning id`)).rows[0];
+await fails("niveau 3 : un document d'identité est refusé", P1, `insert into verification_documents(verification_request_id,user_id,doc_type,storage_path,mime_type,size_bytes) values ('${vr3.id}','${P1}','id_card','${P1}/${vr3.id}/c.jpg','image/jpeg',1000)`, /niveau 3/);
+await as(P1, `insert into verification_documents(verification_request_id,user_id,doc_type,storage_path,mime_type,size_bytes) values ('${vr3.id}','${P1}','selfie','${P1}/${vr3.id}/s.jpg','image/jpeg',1000)`);
+await as(MOD, `select admin_review_verification('${vr3.id}','approve','Selfie conforme')`);
+ok("niveau 3 validé", (await su(`select verification_level l from providers where id='${PR1}'`)).rows[0].l === 3);
+await fails("plus de demande possible après le niveau 3", P1, `insert into verification_requests(user_id,provider_id) values ('${P1}','${PR1}')`, /déjà validés/);
+ok("la vue publique expose le niveau", (await as("anon", `select verification_level l from provider_public where id='${PR1}'`)).rows.length <= 1);
+ok("la FAQ contient une audience pro", (await su(`select count(*)::int c from faqs where audience='pro'`)).rows[0].c >= 2);
 
 console.log("\n── Interrupteur « offres et abonnements » (désactivé par défaut) ──");
 ok("par défaut : offres désactivées (visible des anonymes)", (await as("anon", `select subscriptions_enabled() v`)).rows[0].v === false);

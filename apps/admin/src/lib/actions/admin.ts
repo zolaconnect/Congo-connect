@@ -87,7 +87,7 @@ export async function deleteCategory(_: ActionState, fd: FormData): Promise<Acti
   return table(MGR, (sb) => sb.from("categories").delete().eq("id", id.data), ["/admin/categories", "/categories"], "Catégorie supprimée.");
 }
 export async function saveFaq(_: ActionState, fd: FormData): Promise<ActionState> {
-  const id = s(fd, "id"); const row = { question: s(fd, "question"), answer: s(fd, "answer"), sort_order: Number(s(fd, "sort_order")) || 0, is_published: s(fd, "is_published") !== "0" };
+  const id = s(fd, "id"); const row = { question: s(fd, "question"), answer: s(fd, "answer"), sort_order: Number(s(fd, "sort_order")) || 0, is_published: s(fd, "is_published") !== "0", audience: s(fd, "audience") === "pro" ? "pro" : "client" };
   if (row.question.length < 5 || row.answer.length < 5) return fail("Question et réponse requises.");
   return table(MGR, (sb) => id ? sb.from("faqs").update(row).eq("id", Number(id)) : sb.from("faqs").insert(row), ["/admin/contenus", "/faq", "/"], "FAQ enregistrée.");
 }

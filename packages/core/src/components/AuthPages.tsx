@@ -36,7 +36,6 @@ export async function LoginPage({ searchParams }: { searchParams: Promise<{ next
           <LoginForm next={sp.next} />
           {CURRENT_APP !== "admin" && <p className="mt-5 text-center text-sm text-muted">Pas encore de compte ? <Link href="/inscription" className="font-semibold text-brand">{CURRENT_APP === "pro" ? "Créer mon profil professionnel" : "Créer un compte"}</Link></p>}
         </div>
-        {CURRENT_APP === "client" && <p className="mt-4 text-center text-sm text-muted">Vous êtes un(e) professionnel(le) ? <a href={appUrl("pro", "/connexion")} className="font-semibold text-brand">Accéder à l&apos;espace Pro</a></p>}
         {CURRENT_APP === "pro" && <p className="mt-4 text-center text-sm text-muted">Vous cherchez un professionnel ? <a href={appUrl("client", "/")} className="font-semibold text-brand">Aller sur CONGO CONNECT</a></p>}
       </div>
     </div>

@@ -11,7 +11,7 @@ export type ProviderCardData = {
   price_from: number | null; price_to: number | null; price_unit: string; availability: "available" | "busy" | "unavailable";
   trust_level: "registered" | "verified" | "recommended"; rating_avg: number; rating_count: number; documented_count: number;
   cover_path: string | null; avatar_url: string | null; phone_verified: boolean; is_premium: boolean; is_promoted: boolean; is_demo: boolean;
-  created_at: string; rank_score?: number; total_count?: number;
+  created_at: string; verification_level?: number; rank_score?: number; total_count?: number;
 };
 export type Zone = { id: number; city: string; name: string; slug: string };
 
@@ -77,14 +77,14 @@ export async function getProviderPage(slug: string) {
   return { provider: provider as ProviderCardData & { bio: string; skills: string[]; intervention_zone_ids: number[]; view_count: number }, services: services ?? [], portfolio: portfolio ?? [], reviews: reviews ?? [] };
 }
 
-export async function getFaqs() {
+export async function getFaqs(audience: "client" | "pro" = "client") {
   if (isConfigured()) {
     try {
-      const { data } = await createPublicClient().from("faqs").select("id,question,answer").eq("is_published", true).order("sort_order");
+      const { data } = await createPublicClient().from("faqs").select("id,question,answer").eq("is_published", true).eq("audience", audience).order("sort_order");
       if (data?.length) return data;
     } catch { /* repli */ }
   }
-  return FAQ_FALLBACK;
+  return audience === "client" ? FAQ_FALLBACK : [];
 }
 export async function getApprovedTestimonials() {
   if (!isConfigured()) return [];
@@ -132,8 +132,7 @@ export async function countUnread(userId: string): Promise<number> {
 const FAQ_FALLBACK = [
   { id: 1, question: "Qu'est-ce que CONGO CONNECT ?", answer: "Une plateforme de mise en relation entre des personnes qui cherchent un service et des professionnels de proximité, à Brazzaville, avant une extension progressive." },
   { id: 2, question: "Est-ce gratuit pour les clients ?", answer: "Oui. Créer un compte, chercher un professionnel, publier une demande et le contacter est gratuit pour les clients." },
-  { id: 3, question: "Comment sont vérifiés les professionnels ?", answer: "Trois niveaux existent : profil inscrit, identité vérifiée (pièce d'identité examinée manuellement) et professionnel recommandé. Le badge indique uniquement les contrôles réellement effectués : ce n'est pas une garantie absolue." },
-  { id: 4, question: "Un abonnement donne-t-il le badge « vérifié » ?", answer: "Non, jamais. La vérification est indépendante de tout paiement." },
+  { id: 3, question: "Que signifient les badges de confiance ?", answer: "Un professionnel peut être contrôlé sur trois niveaux : pièce d'identité, document légal d'activité, puis selfie. Le badge affiche le niveau atteint, après un contrôle manuel. Il ne s'achète jamais et ne constitue pas une garantie absolue." },
   { id: 5, question: "Comment se passent les paiements ?", answer: "Au lancement, client et prestataire conviennent directement du paiement. CONGO CONNECT ne conserve aucun fonds. Restez prudent : ne payez jamais l'intégralité à l'avance à un inconnu." },
 ];
 const PLANS_FALLBACK = [

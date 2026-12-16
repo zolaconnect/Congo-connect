@@ -26,9 +26,15 @@ export const AVAILABILITY: Record<string, { label: string; tone: string }> = {
 };
 export const TRUST: Record<string, { label: string; short: string; desc: string }> = {
   registered: { label: "Profil inscrit", short: "Inscrit", desc: "Compte créé — identité non vérifiée." },
-  verified: { label: "Identité vérifiée", short: "Vérifié", desc: "Pièce d'identité examinée manuellement par un administrateur." },
-  recommended: { label: "Professionnel recommandé", short: "Recommandé", desc: "Identité vérifiée, prestations documentées sur la plateforme et historique d'avis positif." },
+  verified: { label: "Profil vérifié", short: "Vérifié", desc: "Documents examinés manuellement par un administrateur." },
+  recommended: { label: "Professionnel recommandé", short: "Recommandé", desc: "Vérification complète (3 niveaux), prestations documentées sur la plateforme et historique d'avis positif." },
 };
+export const VERIF_LEVELS: Record<number, { label: string; doc: string }> = {
+  1: { label: "Identité", doc: "Carte d'identité, passeport, permis de conduire ou NUI" },
+  2: { label: "Activité", doc: "Registre de commerce ou autre document légal" },
+  3: { label: "Selfie", doc: "Selfie" },
+};
+export const DOC_LABELS: Record<string, string> = { id_card: "Carte nationale d'identité", passport: "Passeport", driver_license: "Permis de conduire", nui: "NUI", business_register: "Registre de commerce", business_proof: "Autre document légal", other: "Autre document", selfie: "Selfie" };
 export const REQUEST_STATUS: Record<string, string> = { open: "Ouverte", in_progress: "En cours", completed: "Terminée", cancelled: "Annulée" };
 export const PROPOSAL_STATUS: Record<string, string> = { pending: "En attente", accepted: "Acceptée", rejected: "Non retenue", withdrawn: "Retirée" };
 export const REPORT_REASONS: Record<string, string> = {

@@ -113,11 +113,11 @@ export async function startVerification(_: ActionState, fd: FormData): Promise<A
   const note = String(fd.get("note") ?? "").slice(0, 1000);
   const { error } = await sb.from("verification_requests").insert({ user_id: s.userId, provider_id: p.id, user_note: note || null });
   if (error) return fail(/duplicate|unique/i.test(error.message) ? "Une demande est déjà en cours." : humanError(error));
-  revalidatePath("/espace-prestataire/verification"); return success("Demande créée. Ajoutez maintenant vos pièces.");
+  revalidatePath("/espace-prestataire/verification"); return success("Demande créée. Ajoutez maintenant vos documents.");
 }
 export async function addVerificationDocs(requestId: string, docType: string, metas: { path: string; size: number; type: string }[]): Promise<ActionState> {
   const { s, sb } = await ctx();
-  if (!z.string().uuid().safeParse(requestId).success || !["id_card", "passport", "driver_license", "selfie", "business_proof", "other"].includes(docType)) return fail("Requête invalide.");
+  if (!z.string().uuid().safeParse(requestId).success || !["id_card", "passport", "driver_license", "nui", "business_register", "business_proof", "other", "selfie"].includes(docType)) return fail("Requête invalide.");
   for (const m of metas) {
     if (!m.path.startsWith(`${s.userId}/`)) return fail("Chemin invalide.");
     const { error } = await sb.from("verification_documents").insert({ verification_request_id: requestId, user_id: s.userId, doc_type: docType, storage_path: m.path, mime_type: m.type, size_bytes: Math.max(1, Math.min(m.size, 8388608)) });

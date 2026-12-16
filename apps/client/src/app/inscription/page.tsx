@@ -4,7 +4,6 @@ import SignupForm from "@/components/SignupForm";
 import GoogleButton from "@/components/GoogleButton";
 import SetupNotice from "@/components/SetupNotice";
 import FeatureOff from "@/components/FeatureOff";
-import { appUrl } from "@/lib/apps";
 import { getSiteConfig } from "@/lib/data";
 import { feature } from "@/lib/features";
 
@@ -24,7 +23,6 @@ export default async function Page() {
           <SignupForm role="customer" />
           <p className="mt-5 text-center text-sm text-muted">Déjà inscrit ? <Link href="/connexion" className="font-semibold text-brand">Se connecter</Link></p>
         </div>
-        <p className="mt-4 text-center text-sm text-muted">Vous êtes un(e) professionnel(le) ? <a href={appUrl("pro", "/inscription")} className="font-semibold text-brand">Créez votre profil sur l&apos;espace Pro</a></p>
       </div>
     </div>
   );

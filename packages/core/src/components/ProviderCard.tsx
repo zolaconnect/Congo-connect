@@ -35,7 +35,7 @@ export default function ProviderCard({ p }: { p: ProviderCardData }) {
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <TrustBadge level={p.trust_level} compact />
+            <TrustBadge level={p.trust_level} verificationLevel={p.verification_level} compact />
             {p.rating_count > 0 ? <span className="inline-flex items-center gap-1 text-sm"><Stars value={Number(p.rating_avg)} size="h-3.5 w-3.5" /><span className="font-semibold">{Number(p.rating_avg).toFixed(1)}</span><span className="text-muted">({p.rating_count})</span></span> : <span className="text-xs text-muted">Pas encore d&apos;avis</span>}
           </div>
           <div className="mt-3 flex items-center justify-between gap-2 text-sm">

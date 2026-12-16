@@ -70,7 +70,7 @@ export default async function Page({ params }: Props) {
                 <div className="min-w-0 flex-1">
                   <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{p.business_name}</h1>
                   <p className="text-muted">{p.headline || p.category_name}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3"><TrustBadge level={p.trust_level} />
+                  <div className="mt-2 flex flex-wrap items-center gap-3"><TrustBadge level={p.trust_level} verificationLevel={(p as { verification_level?: number }).verification_level} />
                     {p.rating_count > 0 && <span className="inline-flex items-center gap-1.5"><Stars value={Number(p.rating_avg)} /><strong>{Number(p.rating_avg).toFixed(1)}</strong><span className="text-sm text-muted">({p.rating_count} avis)</span></span>}</div>
                 </div>
               </div>

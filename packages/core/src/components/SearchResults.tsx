@@ -2,7 +2,6 @@ import Link from "next/link";
 import { SearchX } from "lucide-react";
 import ProviderCard from "./ProviderCard";
 import SetupNotice from "./SetupNotice";
-import { appUrl } from "@/lib/apps";
 import { searchProviders, type SearchParams } from "@/lib/data";
 
 export const isUuid = (s?: string | null) => !!s && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -19,8 +18,8 @@ export default async function SearchResults({ params, basePath, query }: { param
   if (!rows.length && noFilter) return (
     <div className="card grid place-items-center gap-3 p-10 text-center">
       <SearchX className="h-10 w-10 text-muted" /><h2 className="text-lg font-bold">Aucun professionnel n&apos;est encore inscrit</h2>
-      <p className="max-w-md text-sm text-muted">CONGO CONNECT vient de démarrer à Brazzaville : les premiers profils arrivent. Publiez dès maintenant votre demande, ou inscrivez-vous si vous êtes professionnel(le).</p>
-      <div className="flex flex-wrap justify-center gap-3"><Link href="/espace-client/demandes/nouvelle" className="btn-primary">Publier une demande</Link><a href={appUrl("pro", "/inscription")} className="btn-outline">Je suis professionnel(le)</a></div>
+      <p className="max-w-md text-sm text-muted">CONGO CONNECT vient de démarrer à Brazzaville : les premiers profils arrivent. Publiez dès maintenant votre demande : elle sera visible des professionnels dès leur arrivée.</p>
+      <div className="flex flex-wrap justify-center gap-3"><Link href="/espace-client/demandes/nouvelle" className="btn-primary">Publier une demande</Link></div>
     </div>
   );
   if (!rows.length) return (

@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-ext-400.css";
+@import "@fontsource/poppins/latin-ext-600.css";
 @source "../";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -22,7 +28,7 @@
   --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
   --color-brand: var(--brand); --color-brandink: var(--brand-ink); --color-accent: var(--accent);
   --color-night: var(--night); --color-ok: var(--ok); --color-warn: var(--warn); --color-danger: var(--danger);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 html { scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-size: 16px; }

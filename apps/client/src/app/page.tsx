@@ -5,7 +5,6 @@ import SetupNotice from "@/components/SetupNotice";
 import { CategoryIcon } from "@/components/icons";
 import { getCategoryTree, getFaqs, getSiteConfig, getZones } from "@/lib/data";
 import { feature, text } from "@/lib/features";
-import { appUrl } from "@/lib/apps";
 
 export const revalidate = 60;
 
@@ -57,20 +56,12 @@ export default async function Home() {
         </ol>
       </section>
 
-      {feature(cfg, "feature_provider_signup") && (
-        <section className="container-x py-6" aria-labelledby="pro">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-black p-8 text-white sm:flex-row sm:items-center sm:p-12">
-            <div className="max-w-xl"><h2 id="pro" className="text-3xl font-bold tracking-tight">Vous êtes professionnel(le) ?</h2><p className="mt-3 text-white/70">Créez votre profil gratuitement et recevez des demandes de clients près de chez vous. Le badge « vérifié » ne s&apos;achète jamais.</p></div>
-            <Link href={appUrl("pro", "/inscription")} className="btn shrink-0 bg-white text-black hover:opacity-90">Créer mon profil<ArrowRight className="h-4 w-4" /></Link>
-          </div>
-        </section>
-      )}
 
       {feature(cfg, "feature_home_faq") && faqs.length > 0 && (
         <section className="container-x py-12" aria-labelledby="faq">
           <h2 id="faq" className="h-section">Questions fréquentes</h2>
           <div className="mt-6 divide-y divide-line border-y border-line">
-            {faqs.slice(0, 4).map((f) => (
+            {faqs.slice(0, 3).map((f) => (
               <details key={f.id} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">{f.question}<span className="text-2xl font-light transition group-open:rotate-45" aria-hidden>+</span></summary><p className="mt-3 text-muted">{f.answer}</p></details>
             ))}
           </div>

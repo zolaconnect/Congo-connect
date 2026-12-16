@@ -14,13 +14,13 @@ export default async function Footer() {
           <Logo className="[&_span]:!text-white" />
           <p className="mt-4 text-sm text-white/70">Trouvez et contactez des professionnels de confiance à Brazzaville.</p>
         </div>
-        <FooterCol title="Plateforme" items={[["/categories", "Métiers"], ["/recherche", "Rechercher"], ["/comment-ca-marche", "Comment ça marche"], ...(feature(cfg, "subscriptions_enabled") ? [["/tarifs", "Tarifs"] as [string, string]] : []), [appUrl("pro", "/"), "Espace professionnel"]]} />
+        <FooterCol title="Plateforme" items={[["/categories", "Métiers"], ["/recherche", "Rechercher"], ["/comment-ca-marche", "Comment ça marche"], ...(feature(cfg, "subscriptions_enabled") ? [["/tarifs", "Tarifs"] as [string, string]] : [])]} />
         <FooterCol title="Confiance" items={[["/securite", "Sécurité"], ["/signaler", "Signaler un problème"], ["/faq", "Questions fréquentes"], ["/contact", "Contact"]]} />
         <FooterCol title="Légal" items={[["/mentions-legales", "Mentions légales"], ["/conditions", "Conditions d'utilisation"], ["/confidentialite", "Confidentialité"]]} />
       </div>
       <div className="border-t border-white/15">
         <div className="container-x flex flex-col items-start justify-between gap-3 py-6 text-xs text-white/60 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} CONGO CONNECT. Nous mettons en relation clients et professionnels et ne garantissons pas les prestations : restez vigilant.</p>
+          <p>© {new Date().getFullYear()} CONGO CONNECT · <a href={appUrl("pro", "/")} className="underline-offset-2 hover:underline">Professionnels</a>. Nous mettons en relation clients et professionnels et ne garantissons pas les prestations : restez vigilant.</p>
           {socials.length > 0 && <div className="flex gap-4">{socials.map((x) => <a key={x.k} href={s[x.k]} rel="noopener noreferrer nofollow" target="_blank" className="font-medium text-white/80 hover:text-white">{x.n}</a>)}</div>}
         </div>
       </div>

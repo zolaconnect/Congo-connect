@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-export default function MobileMenu({ links, space, loggedIn, canSignup = true, labels, logoutAction, proUrl }: { proUrl: string; links: { href: string; label: string }[]; space: string | null; loggedIn: boolean; canSignup?: boolean; labels: Record<string, string>; logoutAction: () => Promise<void> }) {
+export default function MobileMenu({ links, space, loggedIn, canSignup = true, labels, logoutAction }: { links: { href: string; label: string }[]; space: string | null; loggedIn: boolean; canSignup?: boolean; labels: Record<string, string>; logoutAction: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -19,7 +19,6 @@ export default function MobileMenu({ links, space, loggedIn, canSignup = true, l
           <nav className="flex flex-col gap-1" aria-label="Menu mobile">
             {links.map((l) => <Link key={l.href} href={l.href} className="rounded-lg px-3 py-3 text-base font-medium hover:bg-surface2">{l.label}</Link>)}
           </nav>
-          <a href={proUrl} className="mt-1 block rounded-lg bg-surface2 px-3 py-3 text-base font-semibold">Espace professionnel</a>
           <div className="mt-3 grid gap-2 border-t border-line pt-3">
             {loggedIn ? (
               <>

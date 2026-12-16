@@ -4,7 +4,6 @@ import { Logo } from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileMenu from "@/components/MobileMenu";
 import { getSession, homePathFor } from "@/lib/auth";
-import { appUrl } from "@/lib/apps";
 import { getT } from "@/lib/i18n";
 import { logout } from "@/lib/actions/auth";
 import { countUnread, getSiteConfig } from "@/lib/data";
@@ -27,7 +26,6 @@ export default async function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-1">
-          <a href={appUrl("pro", "/")} className="hidden whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium transition hover:bg-surface2 xl:inline-flex">Espace professionnel</a>
           {feature(cfg, "feature_theme_toggle") && <ThemeToggle />}
           {session ? (
             <>
@@ -43,7 +41,7 @@ export default async function Header() {
               {canSignup && <Link href="/inscription" className="btn-primary btn-sm hidden !rounded-full sm:inline-flex">{t("nav.signup")}</Link>}
             </>
           )}
-          <MobileMenu proUrl={appUrl("pro", "/")} links={links} space={space} loggedIn={!!session} canSignup={canSignup} labels={{ login: t("nav.login"), signup: t("nav.signup"), space: t("nav.space"), logout: t("nav.logout") }} logoutAction={logout} />
+          <MobileMenu links={links} space={space} loggedIn={!!session} canSignup={canSignup} labels={{ login: t("nav.login"), signup: t("nav.signup"), space: t("nav.space"), logout: t("nav.logout") }} logoutAction={logout} />
         </div>
       </div>
     </header>
