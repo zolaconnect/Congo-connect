@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Activity, BadgeCheck, Bell, Flag, Gavel, LayoutDashboard, ListChecks, MessageSquareWarning, ScrollText, Settings, ShieldAlert, Star, Tags, Users, Wallet } from "lucide-react";
+import { Activity, BadgeCheck, Bell, Flag, Gavel, LayoutDashboard, ListChecks, MessageSquareWarning, ScrollText, Settings, ToggleRight, ShieldAlert, Star, Tags, Users, Wallet } from "lucide-react";
 import SpaceShell from "@/components/SpaceShell";
 import { requireRole, STAFF } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/format";
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: { default: "Administration", template
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const s = await requireRole(STAFF, "/admin"); const r = s.profile.role; const mod = r === "moderator" || r === "super_admin"; const mgr = r === "manager" || r === "super_admin";
   const nav = [
-    { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, ok: true },
+    { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, ok: true }, { href: "/admin/fonctionnalites", label: "Fonctionnalités", icon: ToggleRight, ok: r === "super_admin" },
     { href: "/admin/utilisateurs", label: "Comptes", icon: Users, ok: mod }, { href: "/admin/verifications", label: "Vérifications", icon: BadgeCheck, ok: mod },
     { href: "/admin/signalements", label: "Signalements", icon: Flag, ok: mod }, { href: "/admin/sanctions", label: "Sanctions & recours", icon: Gavel, ok: mod },
     { href: "/admin/avis", label: "Avis", icon: Star, ok: mod }, { href: "/admin/moderation", label: "Modération", icon: ShieldAlert, ok: mod },

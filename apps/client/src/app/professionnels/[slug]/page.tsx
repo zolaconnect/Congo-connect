@@ -7,7 +7,8 @@ import TradeImage from "@/components/TradeImage";
 import RemoteImage from "@/components/RemoteImage";
 import TrustBadge from "@/components/TrustBadge";
 import { Stars } from "@/components/Stars";
-import { getProviderPage } from "@/lib/data";
+import { getProviderPage, getSiteConfig } from "@/lib/data";
+import { feature } from "@/lib/features";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -36,6 +37,7 @@ export default async function Page({ params }: Props) {
   const key = await visitorKey();
   after(async () => { try { await createAdminClient()?.rpc("record_profile_view", { p_provider: p.id, p_key: key }); } catch {} });
 
+  const siteCfg = await getSiteConfig(); const favOn = feature(siteCfg, "feature_favorites"); const reqOn = feature(siteCfg, "feature_requests");
   let isFav = false;
   if (session?.profile.role === "customer") {
     const sb = await createClient();
@@ -100,9 +102,9 @@ export default async function Page({ params }: Props) {
           <div className="card space-y-3 p-5">
             {isOwner ? <Link href={appUrl("pro", "/espace-prestataire/profil")} className="btn-primary w-full">Modifier mon profil</Link> : (<>
               <a href={`/api/contact/whatsapp/${p.id}`} rel="nofollow" className="btn w-full bg-[#25D366] text-[#052e16] hover:brightness-105"><MessageCircle className="h-5 w-5" />Contacter sur WhatsApp</a>
-              <Link href={`/espace-client/demandes/nouvelle?pro=${p.slug}`} className="btn-primary w-full"><Send className="h-4 w-4" />Envoyer une demande</Link>
+              {reqOn && <Link href={`/espace-client/demandes/nouvelle?pro=${p.slug}`} className="btn-primary w-full"><Send className="h-4 w-4" />Envoyer une demande</Link>}
               <div className="grid grid-cols-2 gap-2">
-                {session?.profile.role === "customer" ? <form action={favAction}><button className="btn-outline w-full" aria-pressed={isFav}><Heart className={`h-4 w-4 ${isFav ? "fill-danger text-danger" : ""}`} />{isFav ? "Favori" : "Favoris"}</button></form> : <Link href={`/connexion?next=/professionnels/${p.slug}`} className="btn-outline"><Heart className="h-4 w-4" />Favoris</Link>}
+                {!favOn ? null : session?.profile.role === "customer" ? <form action={favAction}><button className="btn-outline w-full" aria-pressed={isFav}><Heart className={`h-4 w-4 ${isFav ? "fill-danger text-danger" : ""}`} />{isFav ? "Favori" : "Favoris"}</button></form> : <Link href={`/connexion?next=/professionnels/${p.slug}`} className="btn-outline"><Heart className="h-4 w-4" />Favoris</Link>}
                 <Link href={`/signaler?type=provider&id=${p.id}&nom=${encodeURIComponent(p.business_name)}`} className="btn-outline"><Flag className="h-4 w-4" />Signaler</Link>
               </div></>)}
             {!session && <p className="text-xs text-muted">Connectez-vous pour contacter ce professionnel : cela protège tout le monde.</p>}

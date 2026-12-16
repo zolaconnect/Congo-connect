@@ -10,6 +10,8 @@ import { appeal } from "@/lib/actions/common";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { dateFr } from "@/lib/format";
+import { getSiteConfig } from "@/lib/data";
+import { feature } from "@/lib/features";
 
 const INFO: Record<string, string> = {
   admin: "Votre compte n'a pas accès à l'administration. Connectez-vous ici, à l'espace qui correspond à votre compte.",
@@ -19,7 +21,7 @@ const TITLES = { client: "Connexion", pro: "Connexion professionnel(le)", admin:
 const WELCOME = { client: "Heureux de vous revoir sur CONGO CONNECT.", pro: "Gérez votre profil, vos services et vos demandes.", admin: "Accès réservé à l'équipe CONGO CONNECT. Toute action est journalisée." } as const;
 
 export async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; error?: string; info?: string }> }) {
-  const sp = await searchParams;
+  const sp = await searchParams; const cfg = await getSiteConfig();
   return (
     <div className="container-x grid min-h-[70vh] place-items-center py-12">
       <div className="w-full max-w-md">
@@ -30,7 +32,7 @@ export async function LoginPage({ searchParams }: { searchParams: Promise<{ next
           {sp.info && INFO[sp.info] && <p className="mt-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">{INFO[sp.info]}</p>}
           {sp.reset && <p className="mt-4 rounded-lg border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok">Mot de passe modifié. Connectez-vous.</p>}
           {sp.error && <p className="mt-4 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">Lien invalide ou expiré. Réessayez.</p>}
-          {CURRENT_APP === "client" && <div className="mt-6"><GoogleButton next={sp.next ?? "/"} /></div>}
+          {CURRENT_APP === "client" && feature(cfg, "feature_google_login") && <div className="mt-6"><GoogleButton next={sp.next ?? "/"} /></div>}
           <LoginForm next={sp.next} />
           {CURRENT_APP !== "admin" && <p className="mt-5 text-center text-sm text-muted">Pas encore de compte ? <Link href="/inscription" className="font-semibold text-brand">{CURRENT_APP === "pro" ? "Créer mon profil professionnel" : "Créer un compte"}</Link></p>}
         </div>

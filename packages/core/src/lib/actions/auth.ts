@@ -9,6 +9,8 @@ import { homePathFor, safeNext, type Role } from "@/lib/auth";
 import { fail, humanError, parseForm, success, type ActionState } from "./helpers";
 import { loginSchema, password, signupSchema } from "@/lib/validators";
 import { z } from "zod";
+import { getSiteConfig } from "@/lib/data";
+import { feature } from "@/lib/features";
 
 const NOT_CONFIGURED = fail("Base de données non configurée : voir le README.");
 
@@ -18,6 +20,7 @@ export async function signup(_: ActionState, fd: FormData): Promise<ActionState>
   const p = parseForm(signupSchema, fd); if (!p.ok) return p.state;
   // Le rôle est imposé par l'application, jamais par le navigateur : client → customer, pro → provider.
   const role: Role = CURRENT_APP === "pro" ? "provider" : "customer";
+  if (!feature(await getSiteConfig(), role === "provider" ? "feature_provider_signup" : "feature_client_signup")) return fail("Les inscriptions sont momentanément fermées.");
   if (!(await rateLimit(`signup:${await clientIp()}`, 6, 3600))) return fail(TOO_MANY);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({

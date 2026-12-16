@@ -8,7 +8,7 @@ export function Logo({ className = "", sub = "SERVICES" }: { className?: string;
   return (
     <Link href="/" className={`inline-flex items-center gap-3 ${className}`} aria-label={`CONGO CONNECT ${sub} — accueil`}>
       <LogoMark />
-      <span className="leading-none"><span className="block text-[17px] font-bold tracking-tight">CONGO CONNECT</span><span className="mt-1 block text-[10px] font-semibold tracking-[.3em] text-muted">{sub}</span></span>
+      <span className="leading-none"><span className="block whitespace-nowrap text-[17px] font-bold tracking-tight">CONGO CONNECT</span><span className="mt-1 block text-[10px] font-semibold tracking-[.3em] text-muted">{sub}</span></span>
     </Link>
   );
 }

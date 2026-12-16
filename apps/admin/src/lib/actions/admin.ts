@@ -105,5 +105,5 @@ export async function setMessageStatus(_: ActionState, fd: FormData): Promise<Ac
 export async function saveSetting(_: ActionState, fd: FormData): Promise<ActionState> {
   const key = s(fd, "key"); const type = s(fd, "type"); const raw = s(fd, "value");
   let value: unknown = raw; if (type === "number") { value = Number(raw); if (Number.isNaN(value)) return fail("Nombre invalide."); } else if (type === "boolean") value = raw === "true";
-  return table(["super_admin"], (sb) => sb.from("site_settings").upsert({ key, value }), ["/admin/parametres", "/", "/contact"], "Paramètre enregistré.");
+  return table(["super_admin"], (sb) => sb.from("site_settings").upsert({ key, value }), ["/admin/parametres", "/admin/fonctionnalites", "/", "/contact"], "Enregistré.");
 }

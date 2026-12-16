@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Check, ClipboardList, MapPin, MessageCircle, ShieldCheck, Star, UserPlus } from "lucide-react";
 import SetupNotice from "@/components/SetupNotice";
 import TradeImage from "@/components/TradeImage";
-import { getPlans, subscriptionsEnabled } from "@/lib/data";
+import { getPlans, getSiteConfig } from "@/lib/data";
+import { feature } from "@/lib/features";
 import { fcfa } from "@/lib/format";
 import { TRADE_IMAGES } from "@/lib/images";
 import { appUrl } from "@/lib/apps";
@@ -24,7 +25,8 @@ const STEPS = [
 ];
 
 export default async function Page() {
-  const [plans, session, subs] = await Promise.all([getPlans(), getSession(), subscriptionsEnabled()]);
+  const [plans, session, cfg] = await Promise.all([getPlans(), getSession(), getSiteConfig()]);
+  const subs = feature(cfg, "subscriptions_enabled"); const canSignup = feature(cfg, "feature_provider_signup");
   const space = session ? homePathFor(session.profile.role) : null;
   return (
     <>
@@ -32,19 +34,19 @@ export default async function Page() {
       <section className="hero-bg relative overflow-hidden">
         <div className="container-x grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_.9fr] lg:py-20">
           <div>
-            <span className="chip border-brand/30 bg-brand/10 text-brand">Espace professionnels · Brazzaville</span>
-            <h1 className="h-display mt-5">Vos clients vous cherchent. Soyez trouvé, et reconnu.</h1>
+            <span className="chip">Espace professionnels · Brazzaville</span>
+            <h1 className="h-display mt-5">Vos clients vous cherchent. Soyez trouvé.</h1>
             <p className="mt-5 max-w-xl text-lg text-muted">Plombier, électricien, coiffeuse, informaticien, couturière… Présentez vos services gratuitement, faites vérifier votre identité et recevez des demandes de clients de votre quartier.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {session && space ? <a href={space} className="btn-primary">Aller à mon espace<ArrowRight className="h-4 w-4" /></a> : <Link href="/inscription" className="btn-primary">Créer mon profil gratuit<ArrowRight className="h-4 w-4" /></Link>}
+              {session && space ? <a href={space} className="btn-primary">Aller à mon espace<ArrowRight className="h-4 w-4" /></a> : canSignup ? <Link href="/inscription" className="btn-primary">Créer mon profil gratuit<ArrowRight className="h-4 w-4" /></Link> : null}
               {!session && <Link href="/connexion" className="btn-outline">J&apos;ai déjà un compte</Link>}
             </div>
-            <p className="mt-4 text-sm text-muted">Vous cherchez un professionnel ? <a href={appUrl("client", "/")} className="font-semibold text-brand underline">Allez sur CONGO CONNECT</a></p>
+            <p className="mt-4 text-sm text-muted">Vous cherchez un professionnel ? <a href={appUrl("client", "/")} className="font-semibold underline underline-offset-4">Allez sur CONGO CONNECT</a></p>
           </div>
           <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3 sm:max-w-lg">
-            <div className="card floaty col-span-2 overflow-hidden"><TradeImage file={TRADE_IMAGES.electricite} alt="Électricien au travail" ratio="aspect-[16/10]" priority sizes="(min-width:1024px) 40vw, 90vw" /></div>
-            <div className="card overflow-hidden"><TradeImage file={TRADE_IMAGES.coiffure} alt="Coiffeur au travail" ratio="aspect-[4/3]" sizes="(min-width:1024px) 20vw, 45vw" priority /></div>
-            <div className="card overflow-hidden"><TradeImage file={TRADE_IMAGES.mecanique} alt="Mécanicien au travail" ratio="aspect-[4/3]" sizes="(min-width:1024px) 20vw, 45vw" priority /></div>
+            <div className="col-span-2 overflow-hidden rounded-xl"><TradeImage file={TRADE_IMAGES.electricite} alt="Électricien au travail" ratio="aspect-[16/10]" priority sizes="(min-width:1024px) 40vw, 90vw" /></div>
+            <div className="overflow-hidden rounded-xl"><TradeImage file={TRADE_IMAGES.coiffure} alt="Coiffeur au travail" ratio="aspect-[4/3]" sizes="(min-width:1024px) 20vw, 45vw" priority /></div>
+            <div className="overflow-hidden rounded-xl"><TradeImage file={TRADE_IMAGES.mecanique} alt="Mécanicien au travail" ratio="aspect-[4/3]" sizes="(min-width:1024px) 20vw, 45vw" priority /></div>
           </div>
         </div>
       </section>
@@ -53,15 +55,15 @@ export default async function Page() {
         <h2 id="av" className="h-section">Un professionnel sérieux devrait se faire remarquer.</h2>
         <p className="mt-2 max-w-2xl text-muted">Aujourd&apos;hui, tout passe par le bouche-à-oreille : les bons professionnels sont noyés parmi les autres. CONGO CONNECT vous donne de la visibilité et des preuves de confiance.</p>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {BENEFITS.map((b) => <li key={b.t} className="card p-5"><b.i className="h-6 w-6 text-brand" /><h3 className="mt-3 font-bold">{b.t}</h3><p className="mt-1 text-sm text-muted">{b.d}</p></li>)}
+          {BENEFITS.map((b) => <li key={b.t} className="rounded-xl bg-surface2 p-6"><b.i className="h-6 w-6" /><h3 className="mt-3 font-bold">{b.t}</h3><p className="mt-1 text-sm text-muted">{b.d}</p></li>)}
         </ul>
       </section>
 
-      <section id="etapes" className="bg-surface2/60 py-16" aria-labelledby="et">
+      <section id="etapes" className="bg-surface2 py-16" aria-labelledby="et">
         <div className="container-x">
           <h2 id="et" className="h-section text-center">Comment ça marche</h2>
           <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((s, i) => <li key={s.t} className="card p-5"><div className="grid h-9 w-9 place-items-center rounded-xl bg-brand/10 font-extrabold text-brand">{i + 1}</div><h3 className="mt-3 font-bold">{s.t}</h3><p className="mt-1 text-sm text-muted">{s.d}</p></li>)}
+            {STEPS.map((s, i) => <li key={s.t} className="rounded-xl bg-surface p-6"><div className="grid h-10 w-10 place-items-center rounded-full bg-brand font-bold text-brandink">{i + 1}</div><h3 className="mt-3 font-bold">{s.t}</h3><p className="mt-1 text-sm text-muted">{s.d}</p></li>)}
           </ol>
         </div>
       </section>

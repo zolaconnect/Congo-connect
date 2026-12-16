@@ -7,9 +7,13 @@ import RemoteImage from "@/components/RemoteImage";
 import { deletePortfolio, saveCaption } from "@/lib/actions/provider";
 import { publicImageUrl } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
+import FeatureOff from "@/components/FeatureOff";
+import { getSiteConfig } from "@/lib/data";
+import { feature } from "@/lib/features";
 export const metadata = { title: "Galerie" };
 export default async function Page() {
   const s = await requireRole(["provider"]); const p = await getMyProvider(s.userId); if (!p) redirect("/");
+  if (!feature(await getSiteConfig(), "feature_portfolio")) return <FeatureOff title="La galerie est momentanément désactivée" back="/espace-prestataire" />;
   const sb = await createClient();
   const [{ data: items }, { data: premium }, { data: settings }] = await Promise.all([
     sb.from("portfolio_items").select("*").eq("provider_id", p.id).order("sort_order").order("created_at"),

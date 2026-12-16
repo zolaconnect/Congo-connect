@@ -2,19 +2,19 @@
 @source "../";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Identité CONGO CONNECT : vert · jaune · rouge (couleurs du drapeau), fond blanc/clair ── */
+/* ── Design : noir et blanc, sobre et très lisible (inspiré des applications de mobilité) ── */
 :root {
-  --bg: #ffffff; --surface: #ffffff; --surface-2: #f7f3ec; --ink: #12264a; --muted: #5f6b86;
-  --line: #e7e1d6; --brand: #12264a; --brand-ink: #ffffff; --accent: #c49a5c; --gold: #a77d3f; --night: #0d1b36;
-  --ok: #1f9d63; --warn: #b45309; --danger: #d64545;
-  --shadow: 0 1px 2px rgb(18 38 74 / .04), 0 14px 40px -20px rgb(18 38 74 / .22);
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f3f3; --ink: #000000; --muted: #5e5e5e;
+  --line: #e2e2e2; --brand: #000000; --brand-ink: #ffffff; --accent: #000000; --gold: #000000; --night: #000000;
+  --ok: #05944f; --warn: #b25e00; --danger: #e11900;
+  --shadow: none;
   color-scheme: light;
 }
 .dark {
-  --bg: #070f1f; --surface: #0e1a33; --surface-2: #132244; --ink: #eef2fb; --muted: #9aa8c6;
-  --line: #213358; --brand: #e3c58c; --brand-ink: #0d1b36; --accent: #c49a5c; --gold: #e3c58c; --night: #050b17;
-  --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
-  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 10px 30px -12px rgb(0 0 0 / .6);
+  --bg: #000000; --surface: #0f0f0f; --surface-2: #1b1b1b; --ink: #ffffff; --muted: #a6a6a6;
+  --line: #2c2c2c; --brand: #ffffff; --brand-ink: #000000; --accent: #ffffff; --gold: #ffffff; --night: #000000;
+  --ok: #3ddc84; --warn: #f5a524; --danger: #ff6b5b;
+  --shadow: none;
   color-scheme: dark;
 }
 @theme inline {
@@ -25,36 +25,34 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-size: 16px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 ::selection { background: var(--brand); color: var(--brand-ink); }
 
 /* ── Composants ── */
 @layer components {
-  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .card { @apply rounded-2xl border border-line bg-surface; box-shadow: var(--shadow); }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98]; }
-  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98] bg-brand text-brandink hover:brightness-110; box-shadow: 0 8px 22px -10px var(--brand); }
-  .btn-outline { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98] border border-line bg-surface text-ink hover:border-brand hover:text-brand; }
-  .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98] text-ink hover:bg-surface2; }
-  .btn-danger { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98] bg-danger text-white hover:brightness-110; }
-  .btn-sm { @apply min-h-9 px-3 py-1.5 text-xs; }
-  .input { @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30; }
-  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .card { @apply rounded-xl border border-line bg-surface; }
+  .btn, .btn-primary, .btn-outline, .btn-ghost, .btn-danger { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-[15px] font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98]; }
+  .btn-primary { @apply bg-brand text-brandink hover:opacity-85; }
+  .btn-outline { @apply bg-surface2 text-ink hover:bg-line; }
+  .btn-ghost { @apply text-ink hover:bg-surface2; }
+  .btn-danger { @apply bg-danger text-white hover:opacity-90; }
+  .btn-sm { @apply !min-h-9 !px-3.5 !py-1.5 !text-sm; }
+  .input { @apply w-full rounded-lg border border-transparent bg-surface2 px-4 py-3 text-[15px] text-ink placeholder:text-muted/80 transition focus:border-ink focus:bg-surface focus:outline-none; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
   .hint { @apply mt-1 text-xs text-muted; }
-  .chip { @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface2 px-2.5 py-1 text-xs font-medium text-ink; }
-  .h-display { @apply text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full bg-surface2 px-3 py-1 text-xs font-semibold text-ink; }
+  .h-display { @apply text-[2.5rem] font-bold leading-[1.05] tracking-tight sm:text-6xl; }
   .h-section { @apply text-2xl font-bold tracking-tight sm:text-3xl; }
   .table-x { @apply w-full text-left text-sm; }
   .table-x th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted; }
   .table-x td { @apply border-b border-line/60 px-3 py-2.5 align-top; }
 }
-.glass { background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(14px); }
-.hero-bg { background:
-  radial-gradient(56rem 28rem at 88% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 62%),
-  radial-gradient(40rem 24rem at 0% 0%, color-mix(in srgb, var(--brand) 8%, transparent), transparent 65%), var(--surface-2); }
-.serif-accent { font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif; font-style: italic; font-weight: 400; color: var(--gold); }
-.flag-line { height: 4px; width: 120px; border-radius: 4px; background: linear-gradient(90deg,#1f9d63 33%,#f2c230 33% 66%,#d64545 66%); }
+.glass { background: var(--surface); }
+.hero-bg { background: var(--surface); }
+.serif-accent { font-style: normal; font-weight: inherit; color: inherit; }
+.flag-line { display: none; }
 .img-zoom img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .group:hover .img-zoom img, .img-zoom:hover img { transform: scale(1.06); }
 .skeleton { background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; animation: sk 1.4s infinite; }

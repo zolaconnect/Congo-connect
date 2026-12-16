@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { DEFAULT_CONFIG, type SiteConfig } from "./features";
 import { createPublicClient, createClient } from "./supabase/server";
 import { isConfigured } from "./supabase/env";
 import { nestCategories, staticCategories, type Category } from "./categories";
@@ -99,6 +101,19 @@ export async function subscriptionsEnabled(): Promise<boolean> {
   if (!isConfigured()) return false;
   try { const { data } = await createPublicClient().from("site_settings").select("value").eq("key", "subscriptions_enabled").maybeSingle(); return data?.value === true; } catch { return false; }
 }
+/** Configuration pilotée par l'administration (fonctionnalités + textes). Mise en cache le temps d'une requête ; en cas d'échec : valeurs par défaut. */
+export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
+  if (!isConfigured()) return DEFAULT_CONFIG;
+  try {
+    const { data } = await createPublicClient().from("site_settings").select("key,value");
+    const features = { ...DEFAULT_CONFIG.features }; const content = { ...DEFAULT_CONFIG.content };
+    for (const r of data ?? []) {
+      if (r.key in features) features[r.key] = r.value === true || (r.value !== false && features[r.key]);
+      else if (r.key in content) content[r.key] = typeof r.value === "string" ? r.value : "";
+    }
+    return { features, content };
+  } catch { return DEFAULT_CONFIG; }
+});
 export async function getPublicSettings(): Promise<Record<string, string>> {
   if (!isConfigured()) return {};
   try {
