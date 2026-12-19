@@ -14,6 +14,7 @@ const db = new PGlite({ extensions: { pg_trgm, unaccent, pgcrypto } });
 const STUB = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth; create schema extensions;
+create table auth.mfa_factors (user_id uuid, status text);
 create table auth.users (id uuid primary key default gen_random_uuid(), email text, phone text, phone_confirmed_at timestamptz, raw_user_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb $$;
@@ -252,6 +253,18 @@ await fails("changement de rôle réservé au super admin", MGR, `select admin_s
 await fails("on ne peut pas modifier son propre rôle", SUP, `select admin_set_role('${SUP}','customer')`, /propre rôle/);
 await as(SUP, `select admin_set_role('${C2}','moderator')`);
 ok("super admin nomme un modérateur", (await su(`select role from profiles where id=$1`, [C2])).rows[0].role === "moderator");
+
+console.log("\n── Équipe par e-mail ──");
+const c2mail = (await su(`select email from auth.users where id=$1`, [C2])).rows[0].email;
+await as(SUP, `select admin_set_role_by_email('${c2mail}','customer')`);
+ok("retrait d'accès par e-mail", (await su(`select role from profiles where id=$1`, [C2])).rows[0].role === "customer");
+await as(SUP, `select admin_set_role_by_email(upper('${c2mail}'),'manager')`);
+ok("attribution par e-mail (insensible à la casse)", (await su(`select role from profiles where id=$1`, [C2])).rows[0].role === "manager");
+await fails("e-mail inconnu refusé", SUP, `select admin_set_role_by_email('inconnu@exemple.com','moderator')`, /Aucun compte/);
+await fails("réservé au super admin (e-mail)", MGR, `select admin_set_role_by_email('${c2mail}','super_admin')`, /Réservé/);
+await fails("liste d'équipe réservée au super admin", MGR, `select * from admin_list_staff()`, /Réservé/);
+ok("liste d'équipe pour le super admin", (await as(SUP, `select * from admin_list_staff()`)).rows.length >= 1);
+await as(SUP, `select admin_set_role_by_email('${c2mail}','customer')`);
 
 console.log("\n── Notifications, favoris, fonctions internes ──");
 ok("notification : seul read_at modifiable", (await as(C1, `update notifications set read_at=now() where user_id='${C1}' returning id`)).rows.length >= 1);

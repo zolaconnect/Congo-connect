@@ -60,6 +60,11 @@ export async function setRole(_: ActionState, fd: FormData): Promise<ActionState
   if (!id.success || !["customer", "moderator", "manager", "super_admin"].includes(role)) return fail("Requête invalide.");
   return rpc(["super_admin"], "admin_set_role", { p_user: id.data, p_role: role }, ["/admin/utilisateurs"], "Rôle mis à jour.");
 }
+export async function setStaffByEmail(_: ActionState, fd: FormData): Promise<ActionState> {
+  const email = z.string().trim().email().safeParse(s(fd, "email")); const role = s(fd, "role");
+  if (!email.success || !["customer", "moderator", "manager", "super_admin"].includes(role)) return fail("E-mail ou rôle invalide.");
+  return rpc(["super_admin"], "admin_set_role_by_email", { p_email: email.data, p_role: role }, ["/admin/equipe", "/admin/utilisateurs"], role === "customer" ? "Accès retiré." : "Rôle attribué.");
+}
 export async function runAnomalyScan(_: ActionState): Promise<ActionState> {
   await requireRole(MOD, "/admin"); const sb = await createClient();
   const { data, error } = await sb.rpc("run_anomaly_detection"); if (error) return fail(humanError(error));

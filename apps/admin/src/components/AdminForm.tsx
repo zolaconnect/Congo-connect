@@ -3,7 +3,7 @@ import ActionForm, { SubmitButton } from "@/components/ActionForm";
 import type { ActionState } from "@/lib/actions/helpers";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
-export type Field = { name: string; label?: string; type?: "text" | "textarea" | "number" | "select"; options?: [string, string][]; placeholder?: string; required?: boolean; value?: string | number; min?: number };
+export type Field = { name: string; label?: string; type?: "text" | "email" | "textarea" | "number" | "select"; options?: [string, string][]; placeholder?: string; required?: boolean; value?: string | number; min?: number };
 
 /** Mini-formulaire d'action d'administration : champs, bouton, confirmation, retour d'état. */
 export default function AdminForm({ action, hidden = {}, fields = [], submit, confirm, variant = "btn-outline", inline = false }: { action: Action; hidden?: Record<string, string>; fields?: Field[]; submit: string; confirm?: string; variant?: string; inline?: boolean }) {
