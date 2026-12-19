@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ActionForm, { SubmitButton } from "@/components/ActionForm";
+import PasswordInput from "@/components/PasswordInput";
 import LoginForm from "@/components/LoginForm";
 import GoogleButton from "@/components/GoogleButton";
 import SetupNotice from "@/components/SetupNotice";
@@ -58,8 +59,8 @@ export async function ResetPage() {
     <div className="container-x grid min-h-[60vh] place-items-center py-12"><div className="card w-full max-w-md p-7">
       <h1 className="text-2xl font-extrabold">Nouveau mot de passe</h1>
       <ActionForm action={resetPassword} className="mt-6 space-y-4">
-        <div><label className="label" htmlFor="password">Nouveau mot de passe</label><input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="input" /></div>
-        <div><label className="label" htmlFor="confirm">Confirmation</label><input id="confirm" name="confirm" type="password" required minLength={8} autoComplete="new-password" className="input" /></div>
+        <div><label className="label" htmlFor="password">Nouveau mot de passe</label><PasswordInput minLength={8} autoComplete="new-password" /></div>
+        <div><label className="label" htmlFor="confirm">Confirmation</label><PasswordInput id="confirm" name="confirm" minLength={8} autoComplete="new-password" /></div>
         <SubmitButton className="btn-primary w-full">Enregistrer</SubmitButton>
       </ActionForm>
     </div></div>
