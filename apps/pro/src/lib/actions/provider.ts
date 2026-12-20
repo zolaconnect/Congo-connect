@@ -139,15 +139,15 @@ export async function resubmitVerification(fd: FormData) {
 // ── Abonnement / promotion (paiement enregistré manuellement, confirmé par l'équipe) ──
 export async function requestSubscription(_: ActionState, fd: FormData): Promise<ActionState> {
   const { sb } = await ctx();
-  const { error } = await sb.rpc("provider_request_subscription", { p_reference: String(fd.get("reference") ?? "") });
+  const { error } = await sb.rpc("provider_request_subscription", { p_reference: String(fd.get("reference") ?? ""), p_proof: String(fd.get("proof") ?? "") });
   if (error) return fail(humanError(error));
-  revalidatePath("/espace-prestataire/abonnement"); return success("Demande enregistrée. Elle sera activée dès confirmation de votre paiement par l'équipe.");
+  revalidatePath("/espace-prestataire/abonnement"); return success("Demande envoyée. Votre offre sera activée après vérification de votre paiement.");
 }
 export async function requestPromotion(_: ActionState, fd: FormData): Promise<ActionState> {
   const { sb } = await ctx();
   const weeks = Number(fd.get("weeks")); const cat = String(fd.get("category_id") ?? ""); const svc = String(fd.get("service_id") ?? "");
   if (!z.string().uuid().safeParse(cat).success) return fail("Choisissez une catégorie.");
-  const { error } = await sb.rpc("provider_request_promotion", { p_category: cat, p_service: svc || null, p_weeks: weeks, p_reference: String(fd.get("reference") ?? "") });
+  const { error } = await sb.rpc("provider_request_promotion", { p_category: cat, p_service: svc || null, p_weeks: weeks, p_reference: String(fd.get("reference") ?? ""), p_proof: String(fd.get("proof") ?? "") });
   if (error) return fail(humanError(error));
   revalidatePath("/espace-prestataire/abonnement"); return success("Demande de promotion enregistrée, en attente de confirmation du paiement.");
 }

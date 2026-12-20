@@ -6,10 +6,10 @@ import type { ActionState } from "@/lib/actions/helpers";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 
-export function SubmitButton({ children, className = "btn-primary", pendingText = "Patientez…", confirm }: { children: React.ReactNode; className?: string; pendingText?: string; confirm?: string }) {
+export function SubmitButton({ children, className = "btn-primary", pendingText = "Patientez…", confirm, disabled = false }: { children: React.ReactNode; className?: string; pendingText?: string; confirm?: string; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} disabled={pending} aria-busy={pending}
+    <button type="submit" className={className} disabled={pending || disabled} aria-busy={pending}
       onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
       {pending ? (<><Loader />{pendingText}</>) : children}
     </button>

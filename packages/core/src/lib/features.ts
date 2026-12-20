@@ -30,6 +30,8 @@ export const CONTENT: ContentDef[] = [
   { key: "maintenance_message", label: "Message de maintenance", desc: "Affiché quand le mode maintenance est activé.", def: "Nous améliorons CONGO CONNECT. Revenez dans quelques instants.", long: true },
   { key: "support_whatsapp", label: "Numéro WhatsApp du support", desc: "Au format international, par exemple +242060000000.", def: "" },
   { key: "contact_email", label: "E-mail de contact", desc: "Affiché sur la page Contact.", def: "" },
+  { key: "payment_link_premium", label: "Lien de paiement — Premium", desc: "Lien https créé chez votre prestataire de paiement. Tant qu'il est vide, le paiement Premium reste bloqué pour les professionnels.", def: "" },
+  { key: "payment_link_promotion", label: "Lien de paiement — Promotion", desc: "Lien https pour les promotions. Tant qu'il est vide, les promotions restent bloquées.", def: "" },
   { key: "facebook_url", label: "Lien Facebook", desc: "Adresse complète commençant par https://", def: "" },
   { key: "instagram_url", label: "Lien Instagram", desc: "Adresse complète commençant par https://", def: "" },
   { key: "tiktok_url", label: "Lien TikTok", desc: "Adresse complète commençant par https://", def: "" },

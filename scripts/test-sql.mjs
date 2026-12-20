@@ -168,9 +168,13 @@ ok("la vue publique expose le niveau", (await as("anon", `select verification_le
 ok("la FAQ contient une audience pro", (await su(`select count(*)::int c from faqs where audience='pro'`)).rows[0].c >= 2);
 
 console.log("\n── Interrupteur « offres et abonnements » (désactivé par défaut) ──");
+const proofOf = async (u) => { const path = `${u}/payment-proofs/${Math.random().toString(36).slice(2)}.png`; await su(`insert into storage.objects(bucket_id,name,owner) values ('private-documents',$1,$2)`, [path, u]); return path; };
+const PRF2 = await proofOf(P2), PRF1 = await proofOf(P1);
+await su(`update site_settings set value='"https://pay.exemple.com/premium"'::jsonb where key='payment_link_premium'`);
+await su(`update site_settings set value='"https://pay.exemple.com/promo"'::jsonb where key='payment_link_promotion'`);
 ok("par défaut : offres désactivées (visible des anonymes)", (await as("anon", `select subscriptions_enabled() v`)).rows[0].v === false);
-await fails("offres coupées : un prestataire ne peut pas demander un abonnement", P2, `select provider_request_subscription('MM-OFF')`, /ne sont pas activ/);
-await fails("offres coupées : une promotion est refusée", P1, `select provider_request_promotion('${PLOMB}', null, 2, 'MM-OFF')`, /ne sont pas activ/);
+await fails("offres coupées : un prestataire ne peut pas demander un abonnement", P2, `select provider_request_subscription('MM-OFF', '${PRF2}')`, /ne sont pas activ/);
+await fails("offres coupées : une promotion est refusée", P1, `select provider_request_promotion('${PLOMB}', null, 2, 'MM-OFF', '${PRF1}')`, /ne sont pas activ/);
 await fails("offres coupées : insertion directe d'un paiement refusée", P2, `insert into payments(provider_id,user_id,purpose,plan_code,amount_fcfa) select id,user_id,'subscription','premium',2000 from providers where user_id='${P2}'`, /ne sont pas activ|row-level|permission/i);
 await as(MGR, `update site_settings set value='true'::jsonb where key='subscriptions_enabled'`);
 ok("un gestionnaire ne peut pas activer les offres", (await as("anon", `select subscriptions_enabled() v`)).rows[0].v === false);
@@ -187,8 +191,16 @@ ok("modérateur sans 2FA : ne voit pas les profils des autres", (await as(MOD, `
 ok("un prestataire n'est pas affecté (aal1 suffit)", (await as(P2, `select auth_role() r`, undefined, 'aal1')).rows[0].r === 'provider');
 
 console.log("\n── Abonnements : un paiement ne donne JAMAIS le badge ──");
-await fails("un client ne peut pas souscrire", C1, `select provider_request_subscription('MM123')`, /Réservé aux prestataires/);
-const pay = (await as(P2, `select provider_request_subscription('MM-REF-42') id`)).rows[0].id;
+await fails("un client ne peut pas souscrire", C1, `select provider_request_subscription('MM123', 'x')`, /Réservé aux prestataires/);
+await fails("ancienne signature : contournement de la capture refusé", P2, `select provider_request_subscription('MM-REF-42')`, /capture/);
+await fails("sans capture : refusé", P2, `select provider_request_subscription('MM-REF-42', '')`, /capture/);
+await fails("capture d'un autre utilisateur : refusée", P2, `select provider_request_subscription('MM-REF-42', '${PRF1}')`, /capture/);
+await fails("capture inexistante : refusée", P2, `select provider_request_subscription('MM-REF-42', '${P2}/payment-proofs/fantome.png')`, /pas été reçue/);
+await su(`update site_settings set value='""'::jsonb where key='payment_link_premium'`);
+await fails("lien Premium vide : paiement bloqué", P2, `select provider_request_subscription('MM-REF-42', '${PRF2}')`, /pas encore disponible/);
+await su(`update site_settings set value='"https://pay.exemple.com/premium"'::jsonb where key='payment_link_premium'`);
+const pay = (await as(P2, `select provider_request_subscription('MM-REF-42', '${PRF2}') id`)).rows[0].id;
+ok("la capture est rattachée au paiement", (await su(`select proof_path from payments where id=$1`, [pay])).rows[0].proof_path === PRF2);
 ok("paiement Premium créé au prix de l'offre (2000 FCFA)", (await su(`select amount_fcfa from payments where id=$1`, [pay])).rows[0].amount_fcfa === 2000);
 await fails("un modérateur ne peut pas confirmer un paiement", MOD, `select admin_review_payment('${pay}', true, '')`, /Non autorisé/);
 await fails("le prestataire ne peut pas se confirmer lui-même", P2, `select admin_review_payment('${pay}', true, '')`, /Non autorisé/);
@@ -202,7 +214,7 @@ await fails("le prestataire ne peut pas modifier un prix d'offre", P2, `select a
 await as(MGR, `select admin_update_plan('premium','Premium',2500,true)`);
 ok("prix modifiable par le gestionnaire", (await su(`select price_fcfa from plans where code='premium'`)).rows[0].price_fcfa === 2500);
 await as(MGR, `select admin_update_plan('premium','Premium',2000,true)`);
-const promo = (await as(P1, `select provider_request_promotion('${PLOMB}', null, 2, 'MM-9') id`)).rows[0].id;
+const promo = (await as(P1, `select provider_request_promotion('${PLOMB}', null, 2, 'MM-9', '${PRF1}') id`)).rows[0].id;
 ok("promotion 2 semaines = 1000 FCFA", (await su(`select amount_fcfa from payments where id=$1`, [promo])).rows[0].amount_fcfa === 1000);
 
 console.log("\n── Recherche ──");

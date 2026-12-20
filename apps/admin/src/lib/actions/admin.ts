@@ -49,7 +49,12 @@ export async function moderateContent(_: ActionState, fd: FormData): Promise<Act
 }
 export async function reviewPayment(_: ActionState, fd: FormData): Promise<ActionState> {
   const id = uuid.safeParse(s(fd, "payment_id")); if (!id.success) return fail("Requête invalide.");
-  return rpc(MGR, "admin_review_payment", { p_payment: id.data, p_confirm: s(fd, "confirm") === "1", p_note: s(fd, "note") }, ["/admin/abonnements", "/admin"], "Paiement traité.");
+  await requireRole(MGR, "/admin"); const sb = await createClient();
+  const { data: pay } = await sb.from("payments").select("proof_path").eq("id", id.data).maybeSingle();
+  const res = await rpc(MGR, "admin_review_payment", { p_payment: id.data, p_confirm: s(fd, "confirm") === "1", p_note: s(fd, "note") }, ["/admin/abonnements", "/admin"], "Paiement traité.");
+  // La capture n'est conservée que le temps de la vérification.
+  if (res?.ok && pay?.proof_path) await sb.storage.from("private-documents").remove([pay.proof_path]);
+  return res;
 }
 export async function updatePlan(_: ActionState, fd: FormData): Promise<ActionState> {
   const price = Number(s(fd, "price")); if (!Number.isInteger(price) || price < 0) return fail("Prix invalide.");
@@ -109,6 +114,7 @@ export async function setMessageStatus(_: ActionState, fd: FormData): Promise<Ac
 }
 export async function saveSetting(_: ActionState, fd: FormData): Promise<ActionState> {
   const key = s(fd, "key"); const type = s(fd, "type"); const raw = s(fd, "value");
-  let value: unknown = raw; if (type === "number") { value = Number(raw); if (Number.isNaN(value)) return fail("Nombre invalide."); } else if (type === "boolean") value = raw === "true";
+  if ((key.startsWith("payment_link_") || key.endsWith("_url")) && raw.trim() && !/^https:\/\/[^\s]+$/i.test(raw.trim())) return fail("Le lien doit commencer par https://");
+  let value: unknown = raw.trim(); if (type === "number") { value = Number(raw); if (Number.isNaN(value)) return fail("Nombre invalide."); } else if (type === "boolean") value = raw === "true";
   return table(["super_admin"], (sb) => sb.from("site_settings").upsert({ key, value }), ["/admin/parametres", "/admin/fonctionnalites", "/", "/contact"], "Enregistré.");
 }
